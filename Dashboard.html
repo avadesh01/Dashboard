@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overview Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #f9fafb;
+            height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 64px;
+            background-color: #f97316;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 0;
+            gap: 24px;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-inner {
+            width: 16px;
+            height: 16px;
+            background-color: #f97316;
+            border-radius: 50%;
+        }
+
+        .nav-icons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 20px;
+        }
+
+        .nav-icon.active {
+            background-color: #ea580c;
+        }
+
+        .nav-icon:hover {
+            background-color: #ea580c;
+        }
+
+        .user-avatar {
+            margin-top: auto;
+            width: 32px;
+            height: 32px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f97316;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .dropdown, .date-picker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .red-dot {
+            width: 16px;
+            height: 16px;
+            background-color: #ef4444;
+            border-radius: 50%;
+        }
+
+        .filter-btn {
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+
+        /* Summary Card */
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 24px;
+        }
+
+        .metric-item {
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .metric-change {
+            font-size: 14px;
+            color: #10b981;
+            margin-top: 2px;
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chart-controls span {
+            padding: 4px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .chart-controls span:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* World Map */
+        .world-map {
+            position: relative;
+            height: 192px;
+            background: linear-gradient(135deg, #fed7aa, #fdba74, #fb923c);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .map-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-point {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 32px;
+            height: 32px;
+            background-color: #ea580c;
+            border-radius: 50%;
+        }
+
+        .map-value {
+            position: absolute;
+            bottom: 16px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .map-value.left {
+            left: 16px;
+        }
+
+        .map-value.right {
+            right: 16px;
+        }
+
+        .map-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 16px;
+        }
+
+        .map-legend span {
+            cursor: pointer;
+        }
+
+        .map-legend span:hover {
+            color: #374151;
+        }
+
+        /* Trends Chart */
+        .trends-legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #f97316;
+            border-radius: 50%;
+        }
+
+        .chart-container {
+            height: 192px;
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-dates {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .india-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            margin-top: 16px;
+        }
+
+        /* Tables Row */
+        .tables-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .table-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .tab {
+            padding-bottom: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: #f97316;
+            border-bottom-color: #f97316;
+            font-weight: 500;
+        }
+
+        .tab:hover {
+            color: #374151;
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .table-control {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .table-control:hover {
+            color: #374151;
+        }
+
+        .table-data {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .table-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .table-row-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+        }
+
+        .table-item-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #111827;
+        }
+
+        .table-item-location {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .table-row-right {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            align-items: center;
+        }
+
+        .table-value {
+            font-weight: 500;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 64px;
+            height: 8px;
+            border-radius: 4px;
+        }
+
+        .progress-high {
+            background-color: #ef4444;
+        }
+
+        .progress-medium {
+            background-color: #f97316;
+        }
+
+        .progress-low {
+            background-color: #eab308;
+        }
+
+        .progress-minimal {
+            background-color: #fde047;
+        }
+
+        @media (max-width: 1024px) {
+            .metrics-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .charts-row,
+            .tables-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .header-right {
+                flex-wrap: wrap;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-inner"></div>
+            </div>
+            
+            <div class="nav-icons">
+                <div class="nav-icon active">📊</div>
+                <div class="nav-icon">🗺️</div>
+                <div class="nav-icon">📈</div>
+                <div class="nav-icon">📅</div>
+                <div class="nav-icon">🔍</div>
+            </div>
+            
+            <div class="user-avatar">U</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>Overview dashboard</h1>
+                    <p>A consolidated view of your app efficiency by storefronts and key metrics</p>
+                </div>
+                
+                <div class="header-right">
+                    <div class="dropdown">
+                        <div class="red-dot"></div>
+                        <span>Full Name</span>
+                        <span>▼</span>
+                    </div>
+                    
+                    <div class="date-picker">
+                        <span>📅</span>
+                        <span>Jul 5 - Jul 11, 2025</span>
+                    </div>
+                    
+                    <button class="filter-btn">🔍</button>
+                </div>
+            </div>
+
+            <!-- Total Summary -->
+            <div class="summary-card">
+                <h2>Total Summary</h2>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <p class="metric-label">Conversions ROAS:</p>
+                        <p class="metric-value">0.00%</p>
+                    </div>
+                    <div class="metric-item">
+                        <p class="metric-label">Conversions ROAS:</p>
+                        <p class="metric-value">$6,109.89</p>
+                        <p class="metric-change">+74.31%</p>
+                    </div>
+                    <div class="metric-item">
+                        <p class="metric-label">Conversions ROAS:</p>
+                        <p class="metric-value">0.00%</p>
+                    </div>
+                    <div class="metric-item">
+                        <p class="metric-label">Conversions ROAS:</p>
+                        <p class="metric-value">$2,101</p>
+                    </div>
+                    <div class="metric-item">
+                        <p class="metric-label">Conversions ROAS:</p>
+                        <p class="metric-value">$2.91</p>
+                    </div>
+                    <div class="metric-item">
+                        <p class="metric-label">Conversions ROAS:</p>
+                        <p class="metric-value">0</p>
+                    </div>
+                    <div class="metric-item">
+                        <p class="metric-label">Conversions ROAS:</p>
+                        <p class="metric-value">$0.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-row">
+                <!-- Storefronts -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Storefronts</h3>
+                        <div class="chart-controls">
+                            <span>🗺️</span>
+                            <span>📊</span>
+                            <span>📈</span>
+                            <span>⋯</span>
+                        </div>
+                    </div>
+                    
+                    <div class="world-map">
+                        <div class="map-content">
+                            <div class="map-point"></div>
+                            <div class="map-value left">$6,109</div>
+                            <div class="map-value right">$41.1K</div>
+                        </div>
+                    </div>
+                    
+                    <div class="map-footer">
+                        <span>Spend</span>
+                        <div class="map-legend">
+                            <span style="color: #3b82f6;">⊡</span>
+                            <span>⊞</span>
+                            <span>⊟</span>
+                            <span>⊠</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trends -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Trends</h3>
+                        <div class="chart-controls">
+                            <span>📈</span>
+                            <span>📊</span>
+                            <span>⋯</span>
+                        </div>
+                    </div>
+                    
+                    <div class="trends-legend">
+                        <div class="legend-dot"></div>
+                        <span>Spend</span>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <svg class="chart-svg" viewBox="0 0 300 150">
+                            <polyline 
+                                fill="none" 
+                                stroke="#f97316" 
+                                stroke-width="2"
+                                points="20,120 60,100 100,80 140,70 180,85 220,75 260,65"
+                            />
+                            <circle cx="20" cy="120" r="3" fill="#f97316" />
+                            <circle cx="60" cy="100" r="3" fill="#f97316" />
+                            <circle cx="100" cy="80" r="3" fill="#f97316" />
+                            <circle cx="140" cy="70" r="3" fill="#f97316" />
+                            <circle cx="180" cy="85" r="3" fill="#f97316" />
+                            <circle cx="220" cy="75" r="3" fill="#f97316" />
+                            <circle cx="260" cy="65" r="3" fill="#f97316" />
+                        </svg>
+                    </div>
+                    
+                    <div class="chart-dates">
+                        <span>5 Jul</span>
+                        <span>6 Jul</span>
+                        <span>7 Jul</span>
+                        <span>8 Jul</span>
+                        <span>9 Jul</span>
+                        <span>10 Jul</span>
+                        <span>11 Jul</span>
+                    </div>
+                    
+                    <div class="india-indicator">
+                        <div class="legend-dot"></div>
+                        <span>India</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tables Section -->
+            <div class="tables-row">
+                <!-- Top List -->
+                <div class="table-card">
+                    <h3>Top List</h3>
+                    
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab(this, 'campaigns1')">Campaigns</div>
+                        <div class="tab" onclick="switchTab(this, 'adgroups1')">Ad Groups</div>
+                        <div class="tab" onclick="switchTab(this, 'keywords1')">Keywords</div>
+                        <div class="tab" onclick="switchTab(this, 'ads1')">Ads</div>
+                    </div>
+                    
+                    <div class="table-controls">
+                        <div class="table-control">
+                            <span>Spend</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="table-control">
+                            <span>Installs</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="table-control">
+                            <span>Conver...</span>
+                            <span>▼</span>
+                        </div>
+                    </div>
+                    
+                    <div class="table-data">
+                        <div class="table-row">
+                            <div class="table-row-left">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <div class="table-item-name">Discovery (LOC)</div>
+                                    <div class="table-item-location">India</div>
+                                </div>
+                            </div>
+                            <div class="table-row-right">
+                                <span class="table-value">$6,109.89</span>
+                                <span>544</span>
+                                <span>0.00%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-row-left">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <div class="table-item-name">Competitor (LOC)</div>
+                                    <div class="table-item-location">India</div>
+                                </div>
+                            </div>
+                            <div class="table-row-right">
+                                <span class="table-value">$6,109.89</span>
+                                <span>$121</span>
+                                <span>0.00%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-row-left">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <div class="table-item-name">Today tab (LOC)</div>
+                                    <div class="table-item-location">India</div>
+                                </div>
+                            </div>
+                            <div class="table-row-right">
+                                <span class="table-value">$6,109.89</span>
+                                <span>544</span>
+                                <span>0.00%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-row-left">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <div class="table-item-name">Branding (LOC)</div>
+                                    <div class="table-item-location">India</div>
+                                </div>
+                            </div>
+                            <div class="table-row-right">
+                                <span class="table-value">$6,109.89</span>
+                                <span>544</span>
+                                <span>0.00%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biggest Changes -->
+                <div class="table-card">
+                    <h3>Biggest Changes</h3>
+                    
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab(this, 'campaigns2')">Campaigns</div>
+                        <div class="tab" onclick="switchTab(this, 'adgroups2')">Ad Groups</div>
+                        <div class="tab" onclick="switchTab(this, 'keywords2')">Keywords</div>
+                        <div class="tab" onclick="switchTab(this, 'ads2')">Ads</div>
+                    </div>
+                    
+                    <div class="table-controls">
+                        <div class="table-control">
+                            <span>Spend</span>
+                            <span>▼</span>
+                        </div>
+                    </div>
+                    
+                    <div class="table-data">
+                        <div class="table-row">
+                            <div class="table-row-left">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <div class="table-item-name">Discovery (LOC)</div>
+                                    <div class="table-item-location">India</div>
+                                </div>
+                            </div>
+                            <div class="table-row-right">
+                                <div class="progress-bar progress-high"></div>
+                                <span class="table-value">$6,109.89</span>
+                            </div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-row-left">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <div class="table-item-name">Competitor (LOC)</div>
+                                    <div class="table-item-location">India</div>
+                                </div>
+                            </div>
+                            <div class="table-row-right">
+                                <div class="progress-bar progress-medium"></div>
+                                <span class="table-value">$6,109.89</span>
+                            </div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-row-left">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <div class="table-item-name">Today tab (LOC)</div>
+                                    <div class="table-item-location">India</div>
+                                </div>
+                            </div>
+                            <div class="table-row-right">
+                                <div class="progress-bar progress-low"></div>
+                                <span class="table-value">$6,109.89</span>
+                            </div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-row-left">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <div class="table-item-name">Branding (LOC)</div>
+                                    <div class="table-item-location">India</div>
+                                </div>
+                            </div>
+                            <div class="table-row-right">
+                                <div class="progress-bar progress-minimal"></div>
+                                <span class="table-value">$6,109.89</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabElement, tabName) {
+            // Remove active class from all tabs in the same parent
+            const tabsContainer = tabElement.parentElement;
+            const tabs = tabsContainer.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Add active class to clicked tab
+            tabElement.classList.add('active');
+        }
+
+        // Add click animations to nav icons
+        document.querySelectorAll('.nav-icon').forEach(icon => {
+            icon.addEventListener('click', function() {
+                // Remove active class from all nav icons
+                document.querySelectorAll('.nav-icon').forEach(i => i.classList.remove('active'));
+                // Add active class to clicked icon
+                this.classList.add('active');
+            });
+        });
+
+        // Add hover effects to chart controls
+        document.querySelectorAll('.chart-controls span').forEach(control => {
+            control.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.1)';
+                this.style.transition = 'transform 0.2s';
+            });
+            
+            control.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+
+        // Animate chart on load
+        window.addEventListener('load', function() {
+            const polyline = document.querySelector('polyline');
+            if (polyline) {
+                const length = polyline.getTotalLength();
+                polyline.style.strokeDasharray = length + ' ' + length;
+                polyline.style.strokeDashoffset = length;
+                polyline.style.animation = 'dash 2s ease-in-out forwards';
+            }
+        });
+
+        // Add CSS animation for chart
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes dash {
+                to {
+                    stroke-dashoffset: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
